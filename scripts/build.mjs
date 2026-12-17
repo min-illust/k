@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const OUT = path.join(ROOT, "_site");
 const BASE = "https://min-illust.github.io/k"; // 画像URLの頭
-const ADMIN = "https://min-illust.github.io/k/admin/";
+const ADMIN = "https://min-illust.netlify.app/admin-sozai/";
 const MAX = 1200;
 
 let sharp = null;

@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const OUT = path.join(ROOT, "_site");
 const BASE = "https://min-illust.github.io/k"; // 画像URLの頭
-const ADMIN = "https://min-illust.netlify.app/admin-sozai/";
+const ADMIN = "https://min-illust.github.io/k/admin/";
 const MAX = 1200;
 
 let sharp = null;
@@ -170,6 +170,9 @@ await fs.writeFile(path.join(OUT, "index.html"), `${head("キャラぷ用素材"
 <div class="list">${works.length ? works.map((w) => `<a class="work" href="${esc(w.code)}/">${thumb(w) ? `<img src="${esc(thumb(w))}" alt="">` : `<img alt="">`}<span><b>${esc(w.title)}</b><small>/${esc(w.code)}/・${w.charas.length}人・${count(w)}枚${w.problems.length ? "・⚠️ 直すところあり" : ""}</small></span></a>`).join("") : `<p class="note">まだ作品がありません。管理画面の「作品の素材」から追加してください。</p>`}</div>
 <p class="note">このページは検索には出ません。画像URLはキャラぷのプロンプトに「![](URL)」の形で入れると表示されます。</p>
 </main></body></html>`);
+// 管理画面もここから出す（Netlifyに上げなくていいように）
+await fs.mkdir(path.join(OUT, "admin"), { recursive: true });
+for (const f of ["index.html", "config.yml"]) await fs.copyFile(path.join(ROOT, "admin", f), path.join(OUT, "admin", f));
 await fs.writeFile(path.join(OUT, "robots.txt"), "User-agent: *\nDisallow: /\n");
 await fs.writeFile(path.join(OUT, ".nojekyll"), "");
 console.log(`素材：${works.length}作品・${works.reduce((n, w) => n + count(w), 0)}枚`);

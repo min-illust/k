@@ -119,7 +119,7 @@ h2{font-family:Anton,sans-serif;font-weight:400;font-size:22px;margin:26px 0 8px
 .card b{font-size:14px;margin-top:6px}.card .k{font-size:10px;font-weight:900;background:var(--ink);color:var(--yellow);padding:1px 6px;align-self:flex-start;margin-top:4px}
 .card .w{font-size:11px;color:#555;margin-top:3px;line-height:1.4}
 .card .u{font-family:monospace;font-size:10px;word-break:break-all;color:#333;margin:5px 0;line-height:1.35}
-.card .btn{border-color:var(--ink);color:var(--ink);padding:4px 10px;font-size:11px;align-self:flex-start;margin-top:auto}.card .btn.done{background:var(--ink);color:var(--paper)}
+.card .cb{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}.card .btn{border-color:var(--ink);color:var(--ink);padding:4px 10px;font-size:11px}.card .btn.y2{background:var(--ink);color:var(--yellow)}.card .btn.done{background:var(--ink);color:var(--paper)}
 textarea{width:100%;min-height:80px;resize:vertical;background:#1b1a18;color:var(--paper);border:2px solid #3b3934;padding:10px;font-family:monospace;font-size:12px;line-height:1.6}
 .list a.work{display:flex;gap:12px;align-items:center;background:var(--paper);color:var(--ink);text-decoration:none;padding:8px;margin:10px 0;box-shadow:3px 3px 0 var(--red)}
 .list img{width:64px;height:64px;object-fit:cover;border:2px solid var(--ink);flex:0 0 auto;background:#ddd6c6}
@@ -153,7 +153,7 @@ ${w.charas.length > 1 && all ? `<h2>ALL<small>全員分のプロンプト用の�
   <b>${esc(i.name)}</b><span class="k">${esc(i.kind)}</span>
   ${i.when ? `<span class="w">${esc(i.when)}</span>` : ""}${i.memo ? `<span class="w">📝 ${esc(i.memo)}</span>` : ""}
   <span class="u">${esc(i.url)}</span>
-  <button class="btn" data-copy="${esc(i.url)}">URLをコピー</button></div>`).join("")}</div>
+  <span class="cb"><button class="btn y2" data-copy="![](${esc(i.url)})">表示用をコピー</button><button class="btn" data-copy="${esc(i.url)}">URLだけ</button></span></div>`).join("")}</div>
 ${p ? `<p class="note" style="margin-top:14px">プロンプト用の文（${esc(c.name || "このキャラ")}）</p><textarea id="p-${ci}" rows="${p.split("\n").length + 1}" readonly>${esc(p)}</textarea><div class="bar"><button class="btn y" data-copy="#p-${ci}">${esc(c.name || "")}の分をコピー</button></div>` : ""}`;
   });
   body += `<p class="note" style="margin-top:28px">画像は登録してから2〜3分で表示されるようになります。呼び名を変えるとURLも変わるので、キャラぷのプロンプトも直してください。</p></main>${copyJS}</body></html>`;

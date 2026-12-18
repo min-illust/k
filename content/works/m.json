@@ -27,6 +27,22 @@
           "when": "岳人が甘えた顔でこちらをみる時",
           "image": "/uploads/岳人_甘える.webp",
           "memo": ""
+        },
+        {
+          "name": "律希ストーリー導入",
+          "code": "rintro",
+          "kind": "スチル",
+          "when": "",
+          "image": "/uploads/律希_スマホを見る_2.webp",
+          "memo": ""
+        },
+        {
+          "name": "導入",
+          "code": "rrintro",
+          "kind": "スチル",
+          "when": "",
+          "image": "/uploads/律希_問いかけ_3.webp",
+          "memo": ""
         }
       ]
     }

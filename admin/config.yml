@@ -33,6 +33,7 @@ collections:
     create: true
     identifier_field: title
     slug: "{{code}}"
+    preview_path: "{{code}}/"
     summary: "{{title}}（{{code}}）"
     fields:
       - { name: title, label: 作品名, widget: string }

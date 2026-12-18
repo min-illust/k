@@ -45,6 +45,20 @@
           "memo": ""
         }
       ]
+    },
+    {
+      "name": "MENU",
+      "code": "menu",
+      "items": [
+        {
+          "name": "setlist",
+          "code": "setlist",
+          "kind": "その他",
+          "when": "",
+          "image": "/uploads/フリー_01.webp",
+          "memo": ""
+        }
+      ]
     }
   ],
   "memo": ""

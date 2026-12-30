@@ -38,7 +38,10 @@ jobs:
           AWS_DEFAULT_REGION: auto
         run: |
           if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$R2_ACCOUNT_ID" ]; then echo "R2の鍵がまだないので飛ばします"; exit 0; fi
-          EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          # Account ID はURLごと入れてあっても大丈夫なように、32文字の英数字だけ取り出す
+          ID=$(printf '%s' "$R2_ACCOUNT_ID" | grep -oE '[0-9a-f]{32}' | head -1)
+          if [ -z "$ID" ]; then echo "::error::R2_ACCOUNT_ID が読めませんでした"; exit 1; fi
+          EP="https://${ID}.r2.cloudflarestorage.com"
           aws s3 sync _site s3://minillust-k --endpoint-url "$EP" --exclude "*" --include "*.webp" --content-type image/webp --cache-control "public, max-age=3600" --only-show-errors
           aws s3 sync _site s3://minillust-k --endpoint-url "$EP" --exclude "*" --include "*.mp4" --content-type video/mp4 --cache-control "public, max-age=3600" --only-show-errors
           echo "R2に上げました"

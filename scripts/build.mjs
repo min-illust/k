@@ -78,101 +78,12 @@ for (const f of files) {
 }
 works.sort((a, b) => a.title.localeCompare(b.title, "ja"));
 
-// ── プロンプト用の文 ──
-const promptFor = (c) => {
-  const lines = [];
-  const kinds = ["表情", "スチル", "その他"];
-  for (const k of kinds) {
-    const its = c.items.filter((i) => i.has && (i.kind === k || (k === "その他" && !kinds.slice(0, 2).includes(i.kind))));
-    if (!its.length) continue;
-    lines.push(`【${c.name ? c.name + "の" : ""}${k === "その他" ? "画像" : k + "画像"}】`);
-    for (const i of its) lines.push(`${i.when || i.name}：![](${i.url})`);
-    lines.push("");
-  }
-  return lines.join("\n").trim();
-};
-
-// ── ページの見た目 ──
-const head = (title) => `<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noimageindex">
-<title>${esc(title)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#0e0e0e;--paper:#f1ebdd;--red:#e5281e;--yellow:#f5d90a;--muted:#8a8475}
-*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font-family:"Zen Kaku Gothic New",sans-serif;-webkit-text-size-adjust:100%}
-a{color:inherit}
-header{padding:18px 16px 10px;border-bottom:3px solid var(--red)}
-.brand{font-family:Anton,sans-serif;font-size:28px;letter-spacing:.02em;line-height:1}.brand small{display:block;font-family:"Zen Kaku Gothic New";font-size:11px;color:var(--yellow);letter-spacing:.1em;margin-top:4px}
-.back{display:inline-block;font-size:12px;margin-bottom:8px;color:var(--muted);text-decoration:none}
-main{padding:14px 16px 60px;max-width:980px;margin:0 auto}
-h1{font-size:20px;margin:6px 0 2px}h1 code{font-size:12px;color:var(--yellow);font-family:monospace;margin-left:6px}
-h2{font-family:Anton,sans-serif;font-weight:400;font-size:22px;margin:26px 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}h2 small{font-family:"Zen Kaku Gothic New";font-size:12px;color:var(--yellow)}
-.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--paper);background:transparent;color:var(--paper);font:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;text-decoration:none}
-.btn.y{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}.btn.done{background:var(--paper);color:var(--ink)}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-.warn{background:#3a1512;border:2px solid var(--red);padding:8px 12px;font-size:12px;line-height:1.7;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{background:var(--paper);color:var(--ink);padding:6px 6px 8px;box-shadow:3px 3px 0 var(--red);display:flex;flex-direction:column;min-width:0}
-.card .ph{aspect-ratio:1;background:#ddd6c6 center/contain no-repeat;border:2px solid var(--ink);display:block}
-.card .ph.none{display:grid;place-items:center;font-size:11px;color:var(--muted)}
-.card b{font-size:14px;margin-top:6px}.card .k{font-size:10px;font-weight:900;background:var(--ink);color:var(--yellow);padding:1px 6px;align-self:flex-start;margin-top:4px}
-.card .w{font-size:11px;color:#555;margin-top:3px;line-height:1.4}
-.card .u{font-family:monospace;font-size:10px;word-break:break-all;color:#333;margin:5px 0;line-height:1.35}
-.card .cb{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}.card .btn{border-color:var(--ink);color:var(--ink);padding:4px 10px;font-size:11px}.card .btn.y2{background:var(--ink);color:var(--yellow)}.card .btn.done{background:var(--ink);color:var(--paper)}
-textarea{width:100%;min-height:80px;resize:vertical;background:#1b1a18;color:var(--paper);border:2px solid #3b3934;padding:10px;font-family:monospace;font-size:12px;line-height:1.6}
-.list a.work{display:flex;gap:12px;align-items:center;background:var(--paper);color:var(--ink);text-decoration:none;padding:8px;margin:10px 0;box-shadow:3px 3px 0 var(--red)}
-.list img{width:64px;height:64px;object-fit:cover;border:2px solid var(--ink);flex:0 0 auto;background:#ddd6c6}
-.list b{font-size:15px;display:block}.list small{font-size:11px;color:#555}
-.note{font-size:12px;color:var(--muted);line-height:1.7}
-img{-webkit-user-drag:none}
-</style></head><body>`;
-
-const copyJS = `<script>
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;
-  let t=b.dataset.copy;if(t.startsWith("#"))t=document.querySelector(t).value;
-  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
-  const o=b.textContent;b.classList.add("done");b.textContent="コピーしました";setTimeout(()=>{b.classList.remove("done");b.textContent=o},1400)});
-</script>`;
-
-// ── 作品ページ ──
-for (const w of works) {
-  const all = w.charas.map(promptFor).filter(Boolean).join("\n\n");
-  let body = `${head(`${w.title}｜キャラぷ用素材`)}
-<header><a class="back" href="../">← 素材の一覧</a><div class="brand">SOZAI<small>キャラぷ用素材</small></div></header><main>
-<h1>${esc(w.title)}<code>/${esc(w.code)}/</code></h1>
-<div class="bar"><a class="btn" href="${ADMIN}#/collections/works/entries/${esc(w.code)}" target="_blank" rel="noopener">管理画面で編集</a></div>
-${w.memo ? `<p class="note">${esc(w.memo).replace(/\n/g, "<br>")}</p>` : ""}
-${w.problems.length ? `<div class="warn">${w.problems.map(esc).join("<br>")}</div>` : ""}
-${w.charas.length > 1 && all ? `<h2>ALL<small>全員分のプロンプト用の文</small></h2><textarea id="p-all" rows="${all.split("\n").length + 1}" readonly>${esc(all)}</textarea><div class="bar"><button class="btn y" data-copy="#p-all">全員分をコピー</button></div>` : ""}`;
-  w.charas.forEach((c, ci) => {
-    const p = promptFor(c);
-    body += `<h2>${esc(c.name || "キャラ")}<small>${c.code ? esc(c.code) + "・" : ""}${c.items.length}枚</small></h2>
-<div class="grid">${c.items.map((i) => `<div class="card">
-  ${i.has ? `<a class="ph" href="${esc(i.file)}" target="_blank" rel="noopener" style="background-image:url('${esc(i.file)}')"></a>` : `<span class="ph none">画像なし</span>`}
-  <b>${esc(i.name)}</b><span class="k">${esc(i.kind)}</span>
-  ${i.when ? `<span class="w">${esc(i.when)}</span>` : ""}${i.memo ? `<span class="w">📝 ${esc(i.memo)}</span>` : ""}
-  <span class="u">${esc(i.url)}</span>
-  <span class="cb"><button class="btn y2" data-copy="![](${esc(i.url)})">表示用をコピー</button><button class="btn" data-copy="${esc(i.url)}">URLだけ</button></span></div>`).join("")}</div>
-${p ? `<p class="note" style="margin-top:14px">プロンプト用の文（${esc(c.name || "このキャラ")}）</p><textarea id="p-${ci}" rows="${p.split("\n").length + 1}" readonly>${esc(p)}</textarea><div class="bar"><button class="btn y" data-copy="#p-${ci}">${esc(c.name || "")}の分をコピー</button></div>` : ""}`;
-  });
-  body += `<p class="note" style="margin-top:28px">画像は登録してから2〜3分で表示されるようになります。呼び名を変えるとURLも変わるので、キャラぷのプロンプトも直してください。</p></main>${copyJS}</body></html>`;
-  await fs.mkdir(path.join(OUT, w.code), { recursive: true });
-  await fs.writeFile(path.join(OUT, w.code, "index.html"), body);
-}
-
-// ── 一覧ページ ──
-const thumb = (w) => { for (const c of w.charas) for (const i of c.items) if (i.has) return `${w.code}/${i.file}`; return ""; };
-const count = (w) => w.charas.reduce((n, c) => n + c.items.length, 0);
-await fs.writeFile(path.join(OUT, "index.html"), `${head("キャラぷ用素材")}
-<header><div class="brand">SOZAI<small>キャラぷ用素材（表情・スチル）</small></div></header><main>
-<div class="bar"><a class="btn y" href="${ADMIN}" target="_blank" rel="noopener">素材の管理画面</a></div>
-<div class="list">${works.length ? works.map((w) => `<a class="work" href="${esc(w.code)}/">${thumb(w) ? `<img src="${esc(thumb(w))}" alt="">` : `<img alt="">`}<span><b>${esc(w.title)}</b><small>/${esc(w.code)}/・${w.charas.length}人・${count(w)}枚${w.problems.length ? "・⚠️ 直すところあり" : ""}</small></span></a>`).join("") : `<p class="note">まだ作品がありません。管理画面の「作品の素材」から追加してください。</p>`}</div>
-<p class="note">このページは検索には出ません。画像URLはキャラぷのプロンプトに「![](URL)」の形で入れると表示されます。</p>
-</main></body></html>`);
-// 管理画面もここから出す（Netlifyに上げなくていいように）
+// ── 素材ページは https://min-illust.github.io/sozai/ に引っ越しました。ここは転送だけ（画像は旧URL用にそのまま出す） ──
+const go = (to) => `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>移動しました</title><meta http-equiv="refresh" content="0;url=${to}"><a href="${to}">素材のページは移動しました</a>`;
+await fs.writeFile(path.join(OUT, "index.html"), go("https://min-illust.github.io/sozai/"));
+for (const w of works) { await fs.mkdir(path.join(OUT, w.code), { recursive: true }); await fs.writeFile(path.join(OUT, w.code, "index.html"), go(`https://min-illust.github.io/sozai/${w.code}/`)); }
 await fs.mkdir(path.join(OUT, "admin"), { recursive: true });
-for (const f of ["index.html", "config.yml"]) await fs.copyFile(path.join(ROOT, "admin", f), path.join(OUT, "admin", f));
+await fs.writeFile(path.join(OUT, "admin", "index.html"), go("https://min-illust.netlify.app/admin/edit/#/collections/sozai"));
 await fs.writeFile(path.join(OUT, "robots.txt"), "User-agent: *\nDisallow: /\n");
 await fs.writeFile(path.join(OUT, ".nojekyll"), "");
-console.log(`素材：${works.length}作品・${works.reduce((n, w) => n + count(w), 0)}枚`);
+console.log("転送ページを作りました");
